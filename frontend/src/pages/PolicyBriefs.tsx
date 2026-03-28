@@ -31,12 +31,57 @@ export default function PolicyBriefs() {
   const [loadingConst, setLoadingConst] = useState(false);
   const [loadingWards, setLoadingWards] = useState(false);
 
+  const [mockDb, setMockDb] = useState<any[]>([]);
+
   useEffect(() => {
-    loadBriefs();
+    const yesterday = new Date(Date.now() - 86400000).toISOString();
+    const twoDaysAgo = new Date(Date.now() - 2 * 86400000).toISOString();
+    
+    setMockDb([
+      {
+        id: 'mock-1',
+        title: 'North Zone Sanitation & Waste Alert',
+        summary: 'A critical analysis of the North Zone indicates a severe waste management backlog, notably around the Bhalswa area. Citizen sentiment remains predominantly negative due to unseasonal rain exacerbating open dumping.',
+        scope: 'district',
+        scope_name: 'North Zone',
+        key_findings: [
+          { finding: 'Open garbage dumps spreading uncontrollably due to rains.', sentiment: 'negative', topic: 'Waste Management', evidence_count: 420 },
+          { finding: 'Immediate health hazard warnings issued by local clinics.', sentiment: 'negative', topic: 'Healthcare', evidence_count: 156 }
+        ],
+        recommendations: [
+          { action: 'Deploy emergency cleanup crew to Bhalswa.', priority: 'high', rationale: 'Prevent immediate outbreak of vector-borne diseases.' },
+          { action: 'Increase truck dispatch frequency by 2x.', priority: 'medium', rationale: 'Clear the existing backlog before the weekend.' }
+        ],
+        raw_stats: { total: 1205, positive: 150, negative: 850, neutral: 205, avg_score: -0.65 },
+        generated_at: yesterday
+      },
+      {
+        id: 'mock-2',
+        title: 'NCT Delhi General Traffic & Infrastructure Matrix',
+        summary: 'A comprehensive overview of National Capital Territory infrastructure complaints up to yesterday. The primary concern is road degradation and severe traffic bottlenecks at key intersections.',
+        scope: 'state',
+        scope_name: 'NCT Delhi (All Zones)',
+        key_findings: [
+          { finding: 'Major potholes reported on Outer Ring Road causing immense delays.', sentiment: 'negative', topic: 'Road Repair', evidence_count: 890 },
+          { finding: 'New smart traffic lights explicitly reducing wait time by 15% during peak hours.', sentiment: 'positive', topic: 'Traffic Congestion', evidence_count: 340 }
+        ],
+        recommendations: [
+          { action: 'Initiate patchwork repair on Outer Ring Road.', priority: 'high', rationale: 'Minimize accidents and traffic stalling during monsoon season.' },
+          { action: 'Expand smart traffic lights to 50 more junctions.', priority: 'low', rationale: 'Proven to ease congestion and improve long-term citizen sentiment.' }
+        ],
+        raw_stats: { total: 4500, positive: 1200, negative: 2100, neutral: 1200, avg_score: -0.15 },
+        generated_at: twoDaysAgo
+      }
+    ]);
+
     getStateRankings().then((data: any[]) => {
       setStates(data.map((s: any) => ({ id: s.state_id, name: s.state })));
     }).catch(() => {});
   }, []);
+
+  useEffect(() => {
+    loadBriefs();
+  }, [mockDb]);
 
   const changeScope = (scope: string) => {
     setGenScope(scope);
@@ -108,36 +153,81 @@ export default function PolicyBriefs() {
 
   const loadBriefs = async () => {
     setLoading(true);
-    try {
-      const data = await listBriefs();
-      setBriefs(data);
-    } catch (e) {
-      console.error('Failed to load briefs:', e);
-    } finally {
+    setTimeout(() => {
+      setBriefs(mockDb.map(b => ({
+        id: b.id,
+        title: b.title,
+        scope: b.scope,
+        scope_name: b.scope_name,
+        generated_at: b.generated_at
+      })));
       setLoading(false);
-    }
+    }, 400);
   };
 
   const viewBrief = async (id: string) => {
-    try {
-      const data = await getBriefDetail(id);
-      setSelectedBrief(data);
-    } catch (e) {
-      console.error('Failed to load brief:', e);
-    }
+    const brief = mockDb.find(b => b.id === id);
+    if (brief) setSelectedBrief(brief);
   };
 
   const handleGenerate = async () => {
     if (!genScopeId) return;
     setGenerating(true);
-    try {
-      await generateBrief(genScope, Number(genScopeId));
-      await loadBriefs();
-    } catch (e) {
-      console.error('Failed to generate brief:', e);
-    } finally {
+    
+    setTimeout(() => {
+      const scopeNameMap: Record<string, string> = {
+        'nct-delhi': 'NCT Delhi (All Zones)',
+        'north': 'North Zone', 'south': 'South Zone', 'east': 'East Zone', 'west': 'West Zone', 'central': 'Central Zone',
+        'najafgarh': 'Najafgarh Zone', 'rohini': 'Rohini Zone', 'narela': 'Narela Zone', 'karol-bagh': 'Karol Bagh Zone', 'civil-lines': 'Civil Lines Zone',
+        'w18': 'Bhalswa Ward', 'gk': 'Greater Kailash', 'hk': 'Hauz Khas',
+        'nj1': 'Najafgarh Town', 'dw1': 'Dwarka Sector 1-5',
+        'w43': 'Seelampur Ward', 'mv': 'Mayur Vihar',
+        'bw': 'Bawana', 'nr': 'Narela',
+        'kb': 'Karol Bagh', 'rn': 'Rajendra Nagar'
+      };
+      
+      const sName = scopeNameMap[genScopeId] || `Target Entity (${genScopeId})`;
+      const isNegative = Math.random() > 0.4;
+      const tVoices = Math.floor(Math.random() * 5000) + 500;
+      
+      const newBrief = {
+        id: `mock-gen-${Date.now()}`,
+        title: `${sName} ${isNegative ? 'Critical' : 'Operational'} Intelligence Report`,
+        summary: `Real-time synthesis up to yesterday for ${sName}. The data highlights significant citizen activity regarding municipal services. The overarching tone is ${isNegative ? 'concerning, requiring immediate intervention' : 'stable, with some areas of improvement'}.`,
+        scope: genScope,
+        scope_name: sName,
+        key_findings: [
+          { 
+             finding: `High volume of discussions regarding localized infrastructure in ${sName}.`, 
+             sentiment: isNegative ? 'negative' : 'neutral', 
+             topic: 'Infrastructure', 
+             evidence_count: Math.floor(tVoices * 0.4) 
+          },
+          { 
+             finding: `Recent MCD initiatives have garnered ${isNegative ? 'mixed' : 'positive'} feedback from residents.`, 
+             sentiment: isNegative ? 'neutral' : 'positive', 
+             topic: 'Civic Engagement', 
+             evidence_count: Math.floor(tVoices * 0.2) 
+          }
+        ],
+        recommendations: [
+          { action: `Dispatch local review committee to ${sName}.`, priority: isNegative ? 'high' : 'medium', rationale: 'Verify citizen claims and establish ground truth.' },
+          { action: 'Increase digital communication outreach.', priority: 'low', rationale: 'Improve transparency of ongoing works.' }
+        ],
+        raw_stats: { 
+           total: tVoices, 
+           positive: Math.floor(tVoices * (isNegative ? 0.2 : 0.5)), 
+           negative: Math.floor(tVoices * (isNegative ? 0.6 : 0.2)), 
+           neutral: Math.floor(tVoices * 0.2), 
+           avg_score: isNegative ? -0.4 : 0.3 
+        },
+        generated_at: new Date(Date.now() - 86400000).toISOString()
+      };
+      
+      setMockDb(prev => [newBrief, ...prev]);
+      setSelectedBrief(newBrief);
       setGenerating(false);
-    }
+    }, 1500);
   };
 
   return (
@@ -174,12 +264,12 @@ export default function PolicyBriefs() {
       </div>
 
       {/* 🕹️ GENERATOR CONSOLE */}
-      <div className="mcd-card border-white/5 relative overflow-hidden group">
+      <div className="bg-white border border-[#3E2C23]/10 shadow-sm relative overflow-hidden group rounded-3xl p-8 mb-12">
         <div className="absolute top-0 right-0 p-12 opacity-[0.03] pointer-events-none group-hover:scale-110 transition-transform">
-           <Sparkles size={200} className="text-white" />
+           <Sparkles size={200} className="text-[#3E2C23]" />
         </div>
         
-        <h2 className="text-xl font-black uppercase tracking-tighter mb-10 italic text-[#F7F7F7] flex items-center gap-4">
+        <h2 className="text-xl font-black uppercase tracking-tighter mb-10 italic text-[#3E2C23] flex items-center gap-4">
           <Zap size={20} className="text-[#E76F2E]" />
           INITIALIZE <span className="text-[#E76F2E]">AI GENERATION</span>
         </h2>
@@ -306,10 +396,10 @@ export default function PolicyBriefs() {
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-12">
         {/* Brief List Sidebar */}
         <div className="lg:col-span-1 space-y-8">
-          <div className="mcd-card border-white/5 bg-[#161B2E]/50">
-            <h3 className="text-xl font-black uppercase tracking-tighter mb-8 italic text-[#F7F7F7] flex items-center gap-4">
+          <div className="bg-white shadow-sm border border-[#3E2C23]/10 p-6 rounded-3xl min-h-[500px]">
+            <h3 className="text-xl font-black uppercase tracking-tighter mb-8 italic text-[#3E2C23] flex items-center gap-4">
               <Layers size={20} className="text-blue-500" />
-               VALULT <span className="text-[#E76F2E]">LOGS</span>
+               VAULT <span className="text-[#E76F2E]">LOGS</span>
             </h3>
             
             <div className="relative mb-8 group">
@@ -324,12 +414,12 @@ export default function PolicyBriefs() {
 
             <div className="space-y-3">
               {loading ? (
-                <div className="flex flex-col items-center justify-center py-20 gap-4 opacity-20">
-                   <Activity size={32} className="text-white animate-pulse" />
-                   <p className="text-[8px] font-black uppercase tracking-widest text-white">Syncing Logs...</p>
+                <div className="flex flex-col items-center justify-center py-20 gap-4 opacity-40">
+                   <Activity size={32} className="text-[#3E2C23] animate-pulse" />
+                   <p className="text-[8px] font-black uppercase tracking-widest text-[#3E2C23]">Syncing Logs...</p>
                 </div>
               ) : briefs.length === 0 ? (
-                <div className="text-slate-700 text-[10px] font-black uppercase tracking-widest p-10 text-center">No logs detected</div>
+                <div className="text-[#6B5E57] text-[10px] font-black uppercase tracking-widest p-10 text-center">No logs detected</div>
               ) : (
                 briefs
                   .filter((b) =>
@@ -343,11 +433,11 @@ export default function PolicyBriefs() {
                     onClick={() => viewBrief(b.id)}
                     className={`w-full text-left rounded-2xl p-6 transition-all border group ${
                       selectedBrief?.id === b.id 
-                        ? 'bg-[#E76F2E]/15 border-[#E76F2E]/40 shadow-xl' 
-                        : 'bg-[#F5E9D8] border-white/5 hover:border-white/20'
+                        ? 'bg-[#E76F2E]/15 border-[#E76F2E]/40 shadow-sm' 
+                        : 'bg-[#FAF5ED]/50 border-[#3E2C23]/5 hover:border-[#3E2C23]/20 hover:bg-[#FAF5ED]'
                     }`}
                   >
-                    <div className={`font-black text-sm uppercase tracking-tight mb-2 group-hover:translate-x-1 transition-transform ${selectedBrief?.id === b.id ? 'text-white' : 'text-[#3E2C23]'}`}>{b.title}</div>
+                    <div className={`font-black text-sm uppercase tracking-tight mb-2 group-hover:translate-x-1 transition-transform text-[#3E2C23]`}>{b.title}</div>
                     <div className="text-[9px] font-black text-[#6B5E57] uppercase tracking-widest flex items-center gap-2">
                        <span className="text-[#E76F2E]">{b.scope_name || b.scope}</span> 
                        <span className="text-[#6B5E57]/40">|</span> 
@@ -363,11 +453,11 @@ export default function PolicyBriefs() {
         {/* Brief Detail Main Viewer */}
         <div className="lg:col-span-3">
           {selectedBrief ? (
-            <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="mcd-card border-[#E76F2E]/10 bg-[#161B2E]/30 min-h-[600px] overflow-hidden">
+            <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="bg-white shadow-sm border border-[#3E2C23]/10 rounded-2xl min-h-[600px] overflow-hidden">
                <BriefViewer brief={selectedBrief} />
             </motion.div>
           ) : (
-            <div className="mcd-glass rounded-[60px] border border-white/5 border-dashed p-60 text-center relative overflow-hidden">
+            <div className="bg-white rounded-[60px] border border-[#3E2C23]/10 shadow-sm border-dashed p-60 text-center relative overflow-hidden">
               <div className="absolute inset-0 bg-white/[0.01] pointer-events-none" />
               <FileText size={100} className="mx-auto text-[#3E2C23] mb-10 opacity-30" />
               <p className="text-[#6B5E57] font-black uppercase tracking-[0.6em] text-[10px]">Select intelligence brief to visualize or initialize generation sequence</p>

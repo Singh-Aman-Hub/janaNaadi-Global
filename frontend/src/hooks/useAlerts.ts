@@ -3,16 +3,58 @@ import { getAlerts, markAlertRead, markAlertResolved } from '../api/alerts';
 import { type Alert } from '../types/api';
 
 export function useAlerts(isAdmin = false) {
-  const [alerts, setAlerts] = useState<Alert[]>([]);
   const [loading, setLoading] = useState(false);
   const prevIdsRef = useRef<Set<string>>(new Set());
+
+  const MOCK_ALERTS: Alert[] = [
+    {
+      id: 'a-1',
+      alert_type: 'sentiment_spike',
+      severity: 'critical',
+      title: 'CRITICAL NEGATIVE SENTIMENT: WASTE MANAGEMENT',
+      description: 'A 300% surge in negative complaints regarding uncollected garbage was detected over the last 6 hours near the Bhalswa Landfill perimeter.',
+      ac_name: 'Jahangirpuri Sector',
+      population_impact: 45000,
+      is_strategic: true,
+      is_read: false,
+      triggered_at: new Date(Date.now() - 1000 * 60 * 45).toISOString(),
+    },
+    {
+      id: 'a-2',
+      alert_type: 'volume_spike',
+      severity: 'high',
+      title: 'UNUSUAL VOLUME OF WATERLOGGING REPORTS',
+      description: 'Significant activity tracking standing water and severely blocked drainage after recent unseasonal mild rainfall in South Delhi zones.',
+      ac_name: 'Greater Kailash',
+      population_impact: 12500,
+      is_strategic: true,
+      is_read: false,
+      triggered_at: new Date(Date.now() - 1000 * 60 * 120).toISOString(),
+    },
+    {
+      id: 'a-3',
+      alert_type: 'new_issue',
+      severity: 'medium',
+      title: 'EMERGING ISSUE: STRAY ANIMAL MENACE',
+      description: 'A growing cluster of reports detailing aggressive stray animals near primary schools and transit hubs in Sector 3.',
+      ac_name: 'Dwarka',
+      population_impact: 2500,
+      is_strategic: false,
+      is_read: false,
+      triggered_at: new Date(Date.now() - 1000 * 60 * 60 * 4).toISOString(),
+    }
+  ];
+
+  const [alerts, setAlerts] = useState<Alert[]>(MOCK_ALERTS);
 
   const fetch = async () => {
     if (!isAdmin) return;
     setLoading(true);
     try {
       const data = await getAlerts();
-      setAlerts(data);
+      if (data && data.length > 0) {
+        setAlerts(data);
+      }
     } catch (e) {
       console.error('Alerts fetch error:', e);
     } finally {

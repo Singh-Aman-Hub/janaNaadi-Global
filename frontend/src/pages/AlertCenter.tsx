@@ -70,7 +70,7 @@ export default function AlertCenter() {
       </div>
 
       {/* 🕹️ CONSOLE FILTERS */}
-      <div className="mcd-card border-white/5 flex flex-col md:flex-row items-center gap-10">
+      <div className="bg-white shadow-sm border border-[#3E2C23]/10 rounded-3xl p-6 flex flex-col md:flex-row items-center gap-10">
         <div className="flex items-center gap-4 flex-wrap">
           <span className="text-[10px] font-black text-[#6B5E57] uppercase tracking-widest mr-2 flex items-center gap-2">
             <ShieldAlert size={14} className="text-[#E76F2E]" /> Severity Grid:
@@ -80,7 +80,7 @@ export default function AlertCenter() {
               key={f}
               onClick={() => setFilter(f)}
               className={`px-5 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${
-                filter === f ? 'bg-[#E76F2E] text-white mcd-glow-saffron shadow-lg' : 'bg-white/5 text-[#E8E8E8] hover:text-white border border-white/15'
+                filter === f ? 'bg-[#E76F2E] text-white mcd-glow-saffron shadow-lg' : 'bg-[#FAF5ED] text-[#6B5E57] hover:text-[#3E2C23] border border-[#3E2C23]/10'
               }`}
             >
               {f}
@@ -88,7 +88,7 @@ export default function AlertCenter() {
           ))}
         </div>
 
-        <div className="h-8 w-[1px] bg-white/10 hidden md:block" />
+        <div className="h-8 w-[1px] bg-[#3E2C23]/10 hidden md:block" />
 
         <div className="flex items-center gap-4 flex-wrap">
           <span className="text-[10px] font-black text-[#6B5E57] uppercase tracking-widest mr-2 flex items-center gap-2">
@@ -113,10 +113,10 @@ export default function AlertCenter() {
            <p className="text-[10px] font-black uppercase tracking-[0.5em] text-[#6B5E57] italic">Syncing Alert Matrix...</p>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="mcd-glass rounded-[60px] border border-white/5 border-dashed p-40 text-center relative overflow-hidden">
-          <div className="absolute inset-0 bg-white/[0.01] pointer-events-none" />
-          <CheckCheck size={80} className="mx-auto text-emerald-500/20 mb-8" />
-          <h2 className="text-2xl font-black text-[#F7F7F7] uppercase tracking-tighter mb-4 italic">SYSTEMS <span className="text-emerald-400">STABLE</span></h2>
+        <div className="bg-white rounded-[60px] border border-[#3E2C23]/10 shadow-sm border-dashed p-40 text-center relative overflow-hidden">
+          <div className="absolute inset-0 bg-[#3E2C23]/[0.01] pointer-events-none" />
+          <CheckCheck size={80} className="mx-auto text-emerald-500/50 mb-8" />
+          <h2 className="text-2xl font-black text-[#3E2C23] uppercase tracking-tighter mb-4 italic">SYSTEMS <span className="text-emerald-500">STABLE</span></h2>
           <p className="text-[#6B5E57] font-black uppercase tracking-[0.4em] text-[10px]">No critical discrepancies detected in active reality sync</p>
         </div>
       ) : (

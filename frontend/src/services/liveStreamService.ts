@@ -90,6 +90,69 @@ class LiveStreamService {
     };
   }
 
+  injectMockEntries(count: number, sourceName: string) {
+    const topics = ['Waste Management', 'Sanitation', 'Traffic Congestion', 'Water Supply', 'Air Quality', 'Property Tax', 'Security', 'Drainage', 'Healthcare'];
+    const issues = [
+      "The situation is getting worse every day.",
+      "Really appreciate the quick action taken by authorities.",
+      "Nothing has changed, still facing issues here.",
+      "Looking forward to the upcoming improvements.",
+      "Completely unacceptable delay in resolution.",
+      "Thanks to the MCD team for resolving this quickly.",
+      "We need more attention and focus on this area immediately.",
+      "The new policy is definitely a step in the right direction."
+    ];
+    
+    let added = 0;
+    const batchSize = Math.max(1, Math.floor(count / 15)); 
+    
+    const interval = setInterval(() => {
+      for (let i = 0; i < batchSize; i++) {
+        if (added >= count) {
+          clearInterval(interval);
+          return;
+        }
+
+        const isPositive = Math.random() > 0.6;
+        const isNeutral = Math.random() > 0.8;
+        let sentiment = 'negative';
+        let sentimentScore = -(Math.random() * 0.8 + 0.2);
+        
+        if (isNeutral) {
+            sentiment = 'neutral';
+            sentimentScore = (Math.random() * 0.4 - 0.2);
+        } else if (isPositive) {
+            sentiment = 'positive';
+            sentimentScore = (Math.random() * 0.8 + 0.2);
+        }
+
+        const topic = topics[Math.floor(Math.random() * topics.length)];
+        const textStr = issues[Math.floor(Math.random() * issues.length)];
+        
+        this.idCounter += 1;
+        const entry: LiveStreamEntry = {
+          id: `m-${Date.now()}-${this.idCounter}`,
+          source_id: `mock-${this.idCounter}`,
+          entry_id: `me-${this.idCounter}`,
+          text: `[${sourceName.toUpperCase()}] ${topic}: ${textStr}`,
+          sentiment,
+          sentiment_score: sentimentScore,
+          topic,
+          state: 'Delhi',
+          state_id: 1,
+          source: sourceName,
+          language: 'en',
+          historical: false,
+          receivedAt: Date.now(),
+        };
+        
+        this.entries = [entry, ...this.entries].slice(0, this.maxBuffer);
+        added++;
+      }
+      this.emit();
+    }, 200);
+  }
+
   private emit() {
     const snapshot = this.getSnapshot();
     for (const listener of this.listeners) {

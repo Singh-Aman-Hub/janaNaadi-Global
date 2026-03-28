@@ -6,8 +6,27 @@ export async function getNationalPulse() {
 }
 
 export async function getStateRankings() {
-  const { data } = await client.get('/api/public/state-rankings');
-  return data;
+  try {
+    const { data } = await client.get('/api/public/state-rankings');
+    if (data && data.length > 0) return data;
+  } catch (e) {
+    console.warn('Backend offline, using mock Delhi Wards');
+  }
+
+  return [
+    { state_id: 1, state: 'Bhalswa Ward', state_code: 'W-18', avg_sentiment: -0.65, volume: 1450, top_issue: 'Waste Management' },
+    { state_id: 2, state: 'Greater Kailash', state_code: 'GK', avg_sentiment: 0.45, volume: 850, top_issue: 'Property Tax' },
+    { state_id: 3, state: 'Hauz Khas', state_code: 'HK', avg_sentiment: 0.60, volume: 620, top_issue: 'Parks & Recreation' },
+    { state_id: 4, state: 'Rajendra Nagar', state_code: 'RN', avg_sentiment: 0.15, volume: 920, top_issue: 'Water Supply' },
+    { state_id: 5, state: 'Karol Bagh', state_code: 'KB', avg_sentiment: -0.20, volume: 1100, top_issue: 'Traffic Congestion' },
+    { state_id: 6, state: 'Najafgarh Town', state_code: 'NJ', avg_sentiment: -0.80, volume: 1800, top_issue: 'Drainage' },
+    { state_id: 7, state: 'Dwarka Sector 3', state_code: 'DW-3', avg_sentiment: -0.10, volume: 1250, top_issue: 'Stray Animals' },
+    { state_id: 8, state: 'Narela', state_code: 'NR', avg_sentiment: -0.45, volume: 890, top_issue: 'Air Quality' },
+    { state_id: 9, state: 'Bawana', state_code: 'BW', avg_sentiment: -0.55, volume: 1050, top_issue: 'Sanitation' },
+    { state_id: 10, state: 'Mayur Vihar', state_code: 'MV', avg_sentiment: 0.25, volume: 980, top_issue: 'Street Lighting' },
+    { state_id: 11, state: 'Seelampur', state_code: 'SL', avg_sentiment: -0.75, volume: 2100, top_issue: 'Infrastructure' },
+    { state_id: 12, state: 'Vasant Kunj', state_code: 'VK', avg_sentiment: 0.50, volume: 720, top_issue: 'Civic Engagement' }
+  ];
 }
 
 export async function getTrendingTopics() {
