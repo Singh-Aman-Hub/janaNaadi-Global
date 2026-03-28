@@ -232,7 +232,7 @@ export default function CompareView({ items }: Props) {
             <ResponsiveContainer width="100%" height={360}>
               <RadarChart data={radarData}>
                 <PolarGrid stroke="#3E2C2315" />
-                <PolarAngleAxis dataKey="metric" tick={{ fontSize: 9, fill: '#3E2C23', fontWeight: 900, fontFamily: 'monospace', textTransform: 'uppercase' }} />
+                <PolarAngleAxis dataKey="metric" tick={{ fontSize: 9, fill: '#3E2C23', fontWeight: 900, fontFamily: 'monospace' }} />
                 <PolarRadiusAxis angle={90} domain={[0, 100]} tick={{ fontSize: 8, fill: '#6B5E57' }} axisLine={false} />
                 {items.map((item, i) => (
                   <Radar
